@@ -1,7 +1,7 @@
 {
   "name": "classical-poetry-learning",
   "version": "1.0.0",
-  "description": "基于n8n的沉浸式古诗文学习平台",
+  "description": "古诗文填空练习与 AI 提示的 Web 实验",
   "main": "index.js",
   "scripts": {
     "start:all": "concurrently \"npx n8n start\" \"cd backend && npm run dev\" \"cd frontend && npm run dev\"",
@@ -17,7 +17,7 @@
     "start": "cd backend && npm start",
     "n8n": "npx n8n start",
     "n8n:docker": "docker run -it --rm --name n8n -p 5678:5678 n8nio/n8n",
-    "install:all": "npm install && cd frontend && npm install && cd backend && npm install",
+    "install:all": "npm install && npm --prefix frontend install && npm --prefix backend install",
     "test:ai": "cd backend && npm run test:ai"
   },
   "keywords": [
@@ -27,7 +27,6 @@
     "education",
     "chinese-literature"
   ],
-  "author": "Your Name",
   "license": "MIT",
   "devDependencies": {
     "concurrently": "^8.2.2"
