@@ -1,151 +1,51 @@
-# Hi，Chinese — 古诗文智能学习平台
+# Hi，Chinese
 
-一个面向古诗文学习的交互式 Web 应用：把诗文拆成填空练习，配合 AI 提示和情境图片，帮助学生从"作者怎么想"的角度理解作品。
+古诗文学习的 Web 实验项目。把诗词拆成逐字填空练习，尝试用 DeepSeek 生成提示和解释，并通过 n8n 编排学习流程。
 
-项目采用 React + TypeScript 前端、Express + SQLite 后端，AI 部分接 DeepSeek，n8n 负责工作流。代码以个人学习和教学实验为主，不是成熟商业产品，使用前请先看下面的限制。
+前端使用 React、TypeScript 和 Vite，后端为 Express，保留 SQLite 和 MySQL 两种入口。项目主要用于学习和演示，未完成用户权限体系及生产环境验证。
 
----
+## 本地运行
 
-## 适合什么场景
-
-- 想演示"AI + 古诗文"的互动学习流程；
-- 想基于现成的前后端骨架继续改；
-- 需要离线/本地跑一个轻量的学习工具。
-
-不适合直接当线上产品：缺少用户体系、权限、审计和压力测试。
-
----
-
-## 主要功能
-
-- **填空式学习**：每步聚焦一个字词，配合候选字和干扰项。
-- **情境提示**：DeepSeek 生成引导性提示和解释。
-- **配图**：为诗文生成或选择古风背景图，作为视觉锚点。
-- **学习路径**：按难度、朝代、标签组织诗词，n8n 负责任务编排。
-- **API**：诗词查询、AI 内容生成、n8n 状态与重连。
-
----
-
-## 技术栈
-
-| 部分 | 技术 |
-|---|---|
-| 前端 | React、TypeScript、Tailwind CSS |
-| 后端 | Node.js、Express |
-| 数据库 | SQLite（推荐）或 MySQL |
-| AI | DeepSeek API（主），百度/阿里备选 |
-| 工作流 | n8n（可选） |
-
----
-
-## 快速开始
-
-### 环境
-
-- Node.js 18+
-- npm 8+
-- Windows / macOS / Linux
-
-### 1. 安装依赖
+需要 Node.js 和 npm（旧版安装说明以 Node.js 18 为基准）。
 
 ```bash
 npm run install:all
-```
-
-### 2. 配置环境变量
-
-```bash
 cp backend/.env.example backend/.env
 ```
 
-至少需要填：
+Windows PowerShell 下用 `Copy-Item backend/.env.example backend/.env` 替代复制命令。编辑 `backend/.env`，填入 DeepSeek 的 API key；使用 n8n 时另外配置它的地址和 key。
 
-```env
-DEEPSEEK_API_KEY=your_key_here
-# 可选
-N8N_BASE_URL=http://localhost:5678
-N8N_API_KEY=your_n8n_key
-```
-
-> `.env` 只放本机，不要提交到仓库。仓库已经把它加入 `.gitignore`。
-
-### 3. 启动（SQLite，推荐）
+SQLite 入口可以分开启动，便于观察两端日志：
 
 ```bash
-npm run start:sqlite
+npm run dev:backend:sqlite
 ```
 
-默认地址：
-
-- 前端：<http://localhost:3002>
-- 后端：<http://localhost:5000>
-- API 健康检查：<http://localhost:5000/api/health>
-
-### 其他启动方式
+另开终端：
 
 ```bash
-# 前端 / 后端 / n8n 分开启动
 npm run dev:frontend
-npm run dev:backend
-npm run n8n
-
-# MySQL 版本（需先看 MYSQL_SETUP.md）
-npm run start:with-n8n
 ```
 
----
+Vite 配置的前端端口为 5173，后端默认 5000，`/api` 由 Vite 转发。后端环境模板中的 `FRONTEND_URL` 和 `CORS_ORIGIN` 如需直连，请与实际前端地址保持一致。
 
-## 目录结构
+- 前端：http://localhost:5173
+- 后端检查：http://localhost:5000/api/health
+- n8n（另行启动）：http://localhost:5678
 
-```
-backend/           Express API、数据库与 AI 调用
-frontend/          React 前端
-data/              SQLite 数据文件（本地生成）
-docs / *.md        安装、功能、导入流程说明
-scripts/           数据导入与辅助脚本
-```
+需要同时启动三项服务时，使用 `npm run start:sqlite`。MySQL 入口为 `npm run dev:backend`，相关配置参考 [SETUP.md](SETUP.md)。
 
-主要文档：
+## 代码位置
 
-- `SETUP.md`：基础安装
-- `MYSQL_SETUP.md`：MySQL 配置
-- `ENHANCED_FEATURES.md`：功能说明
-- `IMPORT-WORKFLOWS.md`：诗文导入流程
+| 路径 | 内容 |
+| --- | --- |
+| `frontend/` | 学习界面和交互 |
+| `backend/src/` | API、数据库、AI 服务 |
+| `n8n-workflows/` | 工作流定义 |
+| `scripts/` | 导入和启动辅助脚本 |
 
----
+其他资料：[功能笔记](ENHANCED_FEATURES.md)、[工作流导入](IMPORT-WORKFLOWS.md)。
 
-## API 摘要
+部分安装文档来自早期版本，端口和启动入口以当前代码与 package.json 为准。没有有效 API key 时不能依赖 AI 生成功能。不要提交 .env 或真实凭据。
 
-```text
-GET  /api/health                健康检查
-GET  /api/poems                 诗词列表/搜索
-GET  /api/ai/health             AI 服务状态
-POST /api/ai/generate-text      生成文本
-POST /api/ai/generate-poetry-content  生成学习内容
-GET  /api/n8n/status            n8n 状态
-POST /api/n8n/reconnect         重连 n8n
-```
-
----
-
-## 已知限制
-
-- 用户/权限体系还没做，空库启动时只有少量示例诗词。
-- n8n 相关功能依赖本地 n8n 服务，没装也能用基础学习流程，但工作流会不可用。
-- AI 生成内容需要联网和有效 key；失败时会走备选服务或直接报错。
-- 前后端端口和路径按本机默认写，部署到其他环境需要改配置。
-- 项目以演示为主，没有做并发和性能优化。
-
----
-
-## 安全提醒
-
-- 不要把 `backend/.env`、API key、数据库密码提交到仓库。
-- 以前提交过的 key 即使删除文件，历史里仍可能保留，建议到服务商后台**吊销并重新生成**。
-- 生产部署时把 `NODE_ENV` 设为 `production`，并限制 CORS 与上传目录。
-
----
-
-## 许可
-
-MIT License。
+package.json 声明的许可为 MIT。
